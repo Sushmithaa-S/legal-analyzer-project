@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up • LegalLens AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="legal-home.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Legal<span class="highlight">Lens</span> AI</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html#features">Features</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <a href="login.html" class="cta-button">Login / Sign Up</a>
+        </div>
+    </header>
+
+    <section class="auth-section">
+        <div class="auth-container">
+            <form class="form-card" id="authForm">
+                <h2>Welcome</h2>
+                <p>Enter your details to continue.</p>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter a secure password" required minlength="6">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Continue</button>
+                </div>
+
+                <div class="form-meta">By continuing, you agree to our Terms and Privacy Policy.</div>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>LegalLens AI</h4>
+                <p>Empowering legal professionals with intelligent document analysis and AI-driven insights.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Product</h4>
+                <a href="index.html#features">Features</a>
+                <a href="#integrations">Integrations</a>
+                <a href="#api">API</a>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <a href="about.html">About Us</a>
+                <a href="#careers">Careers</a>
+                <a href="#news">News</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <a href="#blog">Blog</a>
+                <a href="#help">Help Center</a>
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 LegalLens AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Demo-only submission handling
+        const form = document.getElementById('authForm');
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const data = {
+                username: form.username.value.trim(),
+                email: form.email.value.trim(),
+                password: form.password.value
+            };
+            console.log('Submitted credentials (demo):', data);
+            alert('Thanks! Your details have been captured (demo).');
+            form.reset();
+        });
+    </script>
+</body>
+</html>

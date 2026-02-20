@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Upload - LegalLens AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-navy: #1e2a4a; --primary-gold: #d4af37;
+      --secondary-blue: #2c4a7a; --light-gray: #f8f9fb;
+      --medium-gray: #6b7280; --dark-gray: #374151;
+      --white: #ffffff; --accent-teal: #0d9488;
+      --gradient-primary: linear-gradient(135deg, #1e2a4a 0%, #2c4a7a 100%);
+      --gradient-gold: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+    }
+    body { font-family: 'Inter', sans-serif; line-height: 1.6; color: var(--dark-gray); background: var(--light-gray); overflow-x: hidden; }
+    .header { position: fixed; top: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); z-index: 1000; padding: 1rem 0; transition: all 0.3s ease; }
+    .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--primary-navy); text-decoration: none; }
+    .logo .highlight { color: var(--primary-gold); }
+    .nav-links { display: flex; list-style: none; gap: 2rem; }
+    .nav-links a { text-decoration: none; color: var(--dark-gray); font-weight: 500; transition: color 0.3s ease; position: relative; }
+    .nav-links a:hover { color: var(--primary-gold); }
+    .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--primary-gold); transition: width 0.3s ease; }
+    .nav-links a:hover::after { width: 100%; }
+    .cta-button { background: var(--gradient-primary); color: white; padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; text-decoration: none; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .cta-button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(30, 42, 74, 0.3); }
+    .main-content { margin-top: 100px; min-height: calc(100vh - 100px); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .upload-container { max-width: 800px; width: 100%; background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); overflow: hidden; position: relative; }
+    .upload-header { background: var(--gradient-primary); color: white; padding: 3rem 2rem; text-align: center; position: relative; }
+    .upload-header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; position: relative; z-index: 2; }
+    .upload-header p { font-size: 1.1rem; opacity: 0.9; position: relative; z-index: 2; }
+    .upload-section { padding: 3rem 2rem; text-align: center; }
+    .upload-section h2 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--primary-navy); margin-bottom: 2rem; }
+    .file-input-container { position: relative; margin-bottom: 2rem; }
+    .file-input { width: 100%; padding: 2rem; border: 3px dashed var(--medium-gray); border-radius: 15px; background: var(--light-gray); cursor: pointer; transition: all 0.3s ease; text-align: center; position: relative; }
+    .file-input:hover { border-color: var(--primary-gold); background: rgba(212, 175, 55, 0.05); }
+    .file-input input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .file-input-label { display: flex; flex-direction: column; align-items: center; gap: 1rem; pointer-events: none; }
+    .file-input-icon { font-size: 3rem; color: var(--primary-gold); }
+    .file-input-text { font-size: 1.1rem; color: var(--medium-gray); font-weight: 500; }
+    .upload-button { background: var(--gradient-gold); color: var(--primary-navy); padding: 1rem 2.5rem; border: none; border-radius: 10px; font-weight: 600; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .upload-button:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4); }
+    .progress-bar { width: 100%; height: 8px; background: var(--light-gray); border-radius: 4px; overflow: hidden; margin: 1rem 0; display: none; }
+    .progress-fill { height: 100%; background: var(--gradient-gold); width: 0%; transition: width 0.3s ease; }
+    .upload-status { padding: 1rem; border-radius: 10px; font-weight: 500; margin-top: 1rem; transition: all 0.3s ease; }
+    .upload-status.success { background: rgba(16, 185, 129, 0.1); color: #065f46; }
+    .upload-status.error { background: rgba(239, 68, 68, 0.1); color: #991b1b; }
+    .features { padding: 4rem 0; background: white; }
+    .features-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--primary-navy); margin-bottom: 1rem; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    .feature-card { background: var(--light-gray); padding: 2rem; border-radius: 15px; text-align: left; }
+    .feature-card h3 { font-size: 1.3rem; color: var(--primary-navy); margin-bottom: 1rem; font-weight: 600; }
+    .feature-card ul { margin-left: 1.5rem; }
+    pre { background: #f9fafb; padding: 1rem; border-radius: 10px; max-height: 250px; overflow-y: auto; }
+    .footer { background: var(--primary-navy); color: white; padding: 3rem 0 1rem; }
+    .footer-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+    .footer-bottom { border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 2rem; padding-top: 1rem; text-align: center; color: rgba(255, 255, 255, 0.6); }
+    .results{max-width:1100px;margin:2rem auto 3rem;padding:0 1.5rem;display:none}
+    .results h2{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--primary-navy);text-align:center;margin-bottom:.5rem}
+    .results p.lead{text-align:center;color:var(--medium-gray);margin-bottom:2rem}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem}
+    .card{background:#fff;border-radius:16px;padding:1.2rem 1.4rem;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+    .card h3{font-size:1.2rem;color:var(--primary-navy);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+    .pill{display:inline-block;background:var(--light-gray);padding:.25rem .6rem;border-radius:999px;font-size:.85rem;margin:.2rem 0;color:var(--dark-gray)}
+    .clause{margin:.6rem 0}
+    .clause-title{font-weight:700;color:var(--primary-navy)}
+    .clause-body{font-size:.95rem;color:var(--dark-gray)}
+    .muted{color:var(--medium-gray)}
+    @media (max-width:768px){
+      .nav-links{display:none}
+      .upload-header h1{font-size:2rem}
+      .upload-section h2{font-size:1.6rem}
+      .upload-container{margin:1rem}
+      .upload-header,.upload-section{padding:2rem 1.2rem}
+    }
+    .chat-style{
+      width:250px;
+      height:30px;
+      padding:5px;
+      margin-left:20px;
+      border-radius:10px;
+      border:2px solid black;
+    }
+    .chat-button{
+      width:50px;
+      height: 30px;
+      padding:5px;
+      background-color:#2c4a7a;
+      color:white;
+      border-radius: 10px;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="#" class="logo">Legal<span class="highlight">Lens</span> AI</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" class="cta-button">Login / Sign Up</a>
+    </div>
+  </header>
+
+  <!-- Upload Section -->
+  <main class="main-content">
+    <div class="upload-container">
+      <div class="upload-header">
+        <h1>Document Analysis</h1>
+        <p>Upload your legal documents and get instant AI-powered insights</p>
+      </div>
+      <section class="upload-section">
+        <form id="uploadForm" enctype="multipart/form-data">
+          <div class="file-input-container">
+            <div class="file-input" id="dropZone">
+              <input type="file" name="document" id="realFileInput" accept=".pdf,.docx" required>
+              <div class="file-input-label">
+                <i class="fas fa-cloud-upload-alt file-input-icon"></i>
+                <div class="file-input-text">Click to upload or drag and drop</div>
+                <div class="file-input-subtext">Supports PDF and DOCX</div>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="upload-button"><i class="fas fa-upload"></i> Upload & Analyze</button>
+        </form>
+        <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="file-info" id="fileInfo" style="display: none;">
+            <h4>File Details</h4>
+            <p id="fileName"></p>
+            <p id="fileSize"></p>
+        </div>
+        <div class="upload-status" id="uploadStatus"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Results Section -->
+  <section class="features" id="results" style="display:none;">
+    <div class="features-container">
+      <div class="section-header">
+        <h2>Analysis Results</h2>
+        <p>AI insights from your uploaded document</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card"><h3>📑 Parties</h3><ul id="partiesList"></ul></div>
+        <div class="feature-card"><h3>📅 Dates</h3><ul id="datesList"></ul></div>
+        <div class="feature-card"><h3>⚖️ Clauses</h3><ul id="clausesList"></ul></div>
+        <div class="feature-card"><h3>📖 Sections</h3><ul id="sectionsList"></ul></div>
+        <div class="feature-card"><h3>📰 Articles</h3><ul id="articlesList"></ul></div>
+        <div class="feature-card" style="grid-column:span 2;"><h3>📝 Summary</h3><pre id="summaryBox"></pre></div>
+      <div id="chatbot">
+        <h3>Ask your document</h3>
+        <input class="chat-style" id="question" type="text" placeholder="Ask something..." />
+        <button class="chat-button" onclick="askQuestion()">Ask</button>
+        <div id="chatAnswer"></div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const statusBox = document.getElementById('uploadStatus');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    // const results = document.getElementById('results');
+    // const partiesList = document.getElementById('partiesList');
+    // const datesList = document.getElementById('datesList');
+    // const clausesList = document.getElementById('clausesList');
+    // const summaryBox = document.getElementById('summaryBox');
+
+        realFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+            const file = e.target.files[0];
+            fileInfo.style.display = "block";
+            fileName.textContent = `Name: ${file.name}`;
+            fileSize.textContent = `Size: ${bytesToMB(file.size)} MB`;
+        }
+    });
+
+    // Handle file upload and display progress
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      showStatus('Uploading...', 'loading');
+      progressBar.style.display = 'block';
+      progressFill.style.width = '0%';
+      let progress = 0;
+      const interval = setInterval(() => { progress = Math.min(100, progress + 10); progressFill.style.width = progress + '%'; }, 200);
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: fd });
+        clearInterval(interval);
+        progressFill.style.width = '100%';
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Upload failed');
+        showStatus('Document uploaded successfully!', 'success');
+        displayResults(data.analysis);
+      } catch (err) {
+        clearInterval(interval);
+        showStatus(err.message, 'error');
+      } finally {
+        setTimeout(() => { progressBar.style.display = 'none'; progressFill.style.width = '0%'; }, 1200);
+      }
+    });
+
+    function displayResults(analysis) {
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+
+  const partiesList = document.getElementById('partiesList');
+  const datesList = document.getElementById('datesList');
+  const clausesList = document.getElementById('clausesList');
+  const sectionsList = document.getElementById('sectionsList');
+  const articlesList = document.getElementById('articlesList');
+  const summaryBox = document.getElementById('summaryBox');
+
+  // Update parties list
+  partiesList.innerHTML = (analysis.parties && analysis.parties.length)
+    ? analysis.parties.map(p => `<li>${p}</li>`).join('')
+    : '<li>None found</li>';
+
+  // Update dates list
+  datesList.innerHTML = (analysis.dates && analysis.dates.length)
+    ? analysis.dates.map(d => `<li>${d}</li>`).join('')
+    : '<li>None found</li>';
+
+  // Update clauses list
+  clausesList.innerHTML = (analysis.clauses && analysis.clauses.length)
+    ? analysis.clauses.map(c => `<li><strong>${c.title}</strong>: ${c.body}</li>`).join('')
+    : '<li>None found</li>';
+
+  // Update sections list
+  sectionsList.innerHTML = (analysis.sections && analysis.sections.length)
+    ? analysis.sections.map(s => `<li>${s}</li>`).join('')
+    : '<li>None found</li>';
+
+  // Update articles list
+  articlesList.innerHTML = (analysis.articles && analysis.articles.length)
+    ? analysis.articles.map(a => `<li>${a}</li>`).join('')
+    : '<li>None found</li>';
+
+  // Update summary
+  summaryBox.textContent = analysis.summary || 'No summary available yet.';
+}
+
+    function showStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = `upload-status ${type}`;
+    }
+
+async function askQuestion() {
+  const question = document.getElementById("question").value.trim();
+  const chatAnswer = document.getElementById("chatAnswer");
+
+  if (!question) return;
+
+  chatAnswer.innerHTML += `<div><strong>You:</strong> ${question}</div>`;
+
+  try {
+    const res = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+
+    const data = await res.json();
+
+    if (data.answer) {
+      chatAnswer.innerHTML += `<div><strong>AI:</strong> ${data.answer}</div>`;
+    } else if (data.error) {
+      chatAnswer.innerHTML += `<div><strong>Error:</strong> ${data.error}</div>`;
+    } else {
+      chatAnswer.innerHTML += `<div><strong>AI:</strong> No answer available.</div>`;
+    }
+  } catch (err) {
+    chatAnswer.innerHTML += `<div><strong>Error:</strong> ${err.message}</div>`;
+  }
+}
+
+  </script>
+</body>
+</html>
